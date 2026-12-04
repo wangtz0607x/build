@@ -3,9 +3,7 @@
 
 set -euo pipefail
 
-declare -A args
-
-while (($# > 0)); do
+while (( $# > 0 )); do
   case "$1" in
     --binutils-tarball|\
     --binutils-version|\
@@ -18,11 +16,12 @@ while (($# > 0)); do
     --mpc-tarball|\
     --mpc-version|\
     --output)
-      if (($# < 2)); then
+      if (( $# < 2 )); then
         echo "error: missing value for $1" >&2
         exit 1
       fi
-      args["${1#--}"]="$2"
+      opt="${1#--}"
+      declare "${opt//-/_}=$2"
       shift 2
       ;;
     *)
@@ -44,7 +43,7 @@ for opt in \
   mpc-tarball \
   mpc-version \
   output; do
-  if [[ ! -v "args[$opt]" ]]; then
+  if [[ ! -v "${opt//-/_}" ]]; then
     echo "error: missing --$opt" >&2
     exit 1
   fi
@@ -53,7 +52,7 @@ done
 mkdir binutils
 
 mkdir binutils/src
-tar xJf "${args[binutils-tarball]}" -C binutils/src --strip-components=1
+tar xJf "${binutils_tarball}" -C binutils/src --strip-components=1
 
 mkdir binutils/build
 (
@@ -77,16 +76,16 @@ make -C binutils/build install-strip
 mkdir gcc
 
 mkdir gcc/src
-tar xJf "${args[gcc-tarball]}" -C gcc/src --strip-components=1
+tar xJf "${gcc_tarball}" -C gcc/src --strip-components=1
 
 mkdir gcc/src/gmp
-tar xJf "${args[gmp-tarball]}" -C gcc/src/gmp --strip-components=1
+tar xJf "${gmp_tarball}" -C gcc/src/gmp --strip-components=1
 
 mkdir gcc/src/mpfr
-tar xJf "${args[mpfr-tarball]}" -C gcc/src/mpfr --strip-components=1
+tar xJf "${mpfr_tarball}" -C gcc/src/mpfr --strip-components=1
 
 mkdir gcc/src/mpc
-tar xJf "${args[mpc-tarball]}" -C gcc/src/mpc --strip-components=1
+tar xJf "${mpc_tarball}" -C gcc/src/mpc --strip-components=1
 
 mkdir gcc/build
 (
@@ -123,7 +122,7 @@ mkdir pkg/DEBIAN
 
 cat > pkg/DEBIAN/control <<EOF
 Package: gcc-local
-Version: ${args[gcc-version]}+binutils${args[binutils-version]}+gmp${args[gmp-version]}+mpfr${args[mpfr-version]}+mpc${args[mpc-version]}-1
+Version: ${gcc_version}+binutils${binutils_version}+gmp${gmp_version}+mpfr${mpfr_version}+mpc${mpc_version}-1
 Architecture: $(dpkg --print-architecture)
 Maintainer: nobody <nobody@localhost>
 Depends: libc6-dev
@@ -134,4 +133,4 @@ cat > pkg/DEBIAN/triggers <<EOF
 activate-noawait ldconfig
 EOF
 
-dpkg-deb --root-owner-group --build pkg "${args[output]}"
+dpkg-deb --root-owner-group --build pkg "${output}"
