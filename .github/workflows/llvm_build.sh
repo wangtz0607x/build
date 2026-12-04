@@ -3,16 +3,15 @@
 
 set -euo pipefail
 
-declare -A args
-
-while (($# > 0)); do
+while (( $# > 0 )); do
   case "$1" in
     --llvm-tarball|--llvm-version|--output)
-      if (($# < 2)); then
+      if (( $# < 2 )); then
         echo "error: missing value for $1" >&2
         exit 1
       fi
-      args["${1#--}"]="$2"
+      opt="${1#--}"
+      declare "${opt//-/_}=$2"
       shift 2
       ;;
     *)
@@ -23,14 +22,14 @@ while (($# > 0)); do
 done
 
 for opt in llvm-tarball llvm-version output; do
-  if [[ ! -v "args[$opt]" ]]; then
+  if [[ ! -v "${opt//-/_}" ]]; then
     echo "error: missing --$opt" >&2
     exit 1
   fi
 done
 
 mkdir src
-tar xJf "${args[llvm-tarball]}" -C src --strip-components=1
+tar xJf "${llvm_tarball}" -C src --strip-components=1
 
 mkdir build
 cmake \
@@ -153,7 +152,7 @@ mkdir pkg/DEBIAN
 
 cat > pkg/DEBIAN/control <<EOF
 Package: llvm-local
-Version: ${args[llvm-version]}-1
+Version: ${llvm_version}-1
 Architecture: $(dpkg --print-architecture)
 Maintainer: nobody <nobody@localhost>
 Depends: libc6-dev
@@ -164,4 +163,4 @@ cat > pkg/DEBIAN/triggers <<EOF
 activate-noawait ldconfig
 EOF
 
-dpkg-deb --root-owner-group --build pkg "${args[output]}"
+dpkg-deb --root-owner-group --build pkg "${output}"
