@@ -86,8 +86,8 @@ RUN mkdir binutils; \
         --with-gcc-major-version-only \
         --with-linker-hash-style=gnu; \
     ); \
-    make -C gcc/build -j"$(nproc)"; \
-    make -C gcc/build install-strip; \
+    make -C gcc/build -j"$(nproc)" all-gcc all-target-libgcc all-target-libstdc++-v3; \
+    make -C gcc/build install-strip-gcc install-strip-target-libgcc install-strip-target-libstdc++-v3; \
     rm -rf gcc/build; \
     printf '%s\n' /usr/local/lib64 /usr/local/lib > /etc/ld.so.conf.d/000-local-lib.conf; \
     ldconfig; \
