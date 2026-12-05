@@ -5,10 +5,9 @@ on:
 
 jobs:
   llvm-build:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     container:
       image: ubuntu:26.04
-      options: --cap-add=SYS_ADMIN
 
     defaults:
       run:
@@ -35,8 +34,7 @@ jobs:
           echo "ebe9be46fe8756d58c5b198ffad0fa2a766257add81a4dc52179bfacc7888ee6  llvm.tar.xz" | sha256sum -c
 
       - run: |
-          unshare --ipc --net --uts -- \
-            .github/workflows/llvm_build.sh \
+          .github/workflows/llvm_build.sh \
             --llvm-tarball llvm.tar.xz \
             --llvm-version 23.1.1 \
             --output llvm-local.deb
