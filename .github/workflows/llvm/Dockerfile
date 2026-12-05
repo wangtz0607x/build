@@ -70,8 +70,8 @@ RUN mkdir src; \
     for component in clang clang-resource-headers lld builtins runtimes; do \
       cmake --install build --component "$component" --strip; \
     done; \
-    ldconfig; \
     rm -rf build; \
+    ldconfig; \
     mkdir build; \
     cmake \
       -S src/llvm \
