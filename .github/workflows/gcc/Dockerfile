@@ -89,6 +89,8 @@ RUN mkdir binutils; \
     make -C gcc/build -j"$(nproc)"; \
     make -C gcc/build install-strip; \
     rm -rf gcc/build; \
+    printf '%s\n' /usr/local/lib64 /usr/local/lib > /etc/ld.so.conf.d/000-local-lib.conf; \
+    ldconfig; \
     mkdir binutils/build; \
     ( \
       cd binutils/build; \
@@ -129,7 +131,7 @@ RUN mkdir binutils; \
     DESTDIR="$PWD/pkg" make -C binutils/build install-strip; \
     mkdir pkg/etc; \
     mkdir pkg/etc/ld.so.conf.d; \
-    printf '%s\n' /usr/local/lib64 /usr/local/lib > pkg/etc/ld.so.conf.d/000-local-lib.conf; \
+    cp /etc/ld.so.conf.d/000-local-lib.conf pkg/etc/ld.so.conf.d/; \
     mkdir pkg/DEBIAN; \
     printf '%s\n' \
       'Package: gcc-local' \
