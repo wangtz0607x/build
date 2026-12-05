@@ -5,10 +5,9 @@ on:
 
 jobs:
   gcc-build:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     container:
       image: ubuntu:26.04
-      options: --cap-add=SYS_ADMIN
 
     defaults:
       run:
@@ -52,8 +51,7 @@ jobs:
           echo "91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931  mpc.tar.xz" | sha256sum -c
 
       - run: |
-          unshare --ipc --net --uts -- \
-            .github/workflows/gcc_build.sh \
+          .github/workflows/gcc_build.sh \
             --binutils-tarball binutils.tar.xz \
             --binutils-version 2.47 \
             --gcc-tarball gcc.tar.xz \
