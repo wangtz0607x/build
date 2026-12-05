@@ -91,7 +91,6 @@ RUN mkdir binutils; \
         --enable-languages=c,c++ \
         --enable-checking=release \
         --enable-default-pie \
-        --disable-bootstrap \
         --disable-multilib \
         --disable-nls \
         --with-as=/usr/local/bin/as \
@@ -99,9 +98,8 @@ RUN mkdir binutils; \
         --with-gcc-major-version-only \
         --with-linker-hash-style=gnu; \
     ); \
-    make -C gcc/build -j"$(nproc)" all-gcc all-target-libstdc++-v3 all-target-libgcc all-target-libatomic; \
-    make -C gcc/build install-strip-gcc install-strip-target-libstdc++-v3 install-strip-target-libgcc install-strip-target-libatomic; \
-    rm -rf gcc/build; \
+    make -C gcc/build -j"$(nproc)" bootstrap2; \
+    make -C gcc/build install-strip; \
     printf '%s\n' /usr/local/lib64 /usr/local/lib > /etc/ld.so.conf.d/000-local-lib.conf; \
     ldconfig; \
     mkdir binutils/build; \
@@ -121,25 +119,6 @@ RUN mkdir binutils; \
     ); \
     make -C binutils/build -j"$(nproc)"; \
     make -C binutils/build install-strip; \
-    mkdir gcc/build; \
-    ( \
-      cd gcc/build; \
-      CC=/usr/local/bin/gcc CXX=/usr/local/bin/g++ \
-        ../src/configure \
-        --prefix=/usr/local \
-        --enable-languages=c,c++ \
-        --enable-checking=release \
-        --enable-default-pie \
-        --disable-bootstrap \
-        --disable-multilib \
-        --disable-nls \
-        --with-as=/usr/local/bin/as \
-        --with-ld=/usr/local/bin/ld \
-        --with-gcc-major-version-only \
-        --with-linker-hash-style=gnu; \
-    ); \
-    make -C gcc/build -j"$(nproc)"; \
-    make -C gcc/build install-strip; \
     ldconfig; \
     mkdir cmake; \
     mkdir cmake/src; \
