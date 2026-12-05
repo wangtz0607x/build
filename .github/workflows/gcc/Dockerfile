@@ -127,8 +127,8 @@ RUN mkdir binutils; \
     ); \
     make -C gcc/build -j"$(nproc)"; \
     mkdir pkg; \
-    DESTDIR="$PWD/pkg" make -C gcc/build install-strip; \
     DESTDIR="$PWD/pkg" make -C binutils/build install-strip; \
+    DESTDIR="$PWD/pkg" make -C gcc/build install-strip; \
     mkdir pkg/etc; \
     mkdir pkg/etc/ld.so.conf.d; \
     cp /etc/ld.so.conf.d/000-local-lib.conf pkg/etc/ld.so.conf.d/; \
