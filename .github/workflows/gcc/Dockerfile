@@ -135,7 +135,7 @@ RUN mkdir binutils; \
     mkdir pkg/DEBIAN; \
     printf '%s\n' \
       'Package: gcc-local' \
-      "Version: ${GCC_VERSION}+binutils${BINUTILS_VERSION}+gmp${GMP_VERSION}+mpfr${MPFR_VERSION}+mpc${MPC_VERSION}-1" \
+      "Version: ${GCC_VERSION}+gmp${GMP_VERSION}+mpfr${MPFR_VERSION}+mpc${MPC_VERSION}+binutils${BINUTILS_VERSION}-1" \
       "Architecture: $(dpkg --print-architecture)" \
       'Maintainer: nobody <nobody@localhost>' \
       'Depends: libc6-dev' \
