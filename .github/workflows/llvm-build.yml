@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+
+on:
+  workflow_dispatch:
+
+jobs:
+  llvm-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: |
+          docker buildx build \
+            --output type=local,dest=dist \
+            .github/workflows/llvm
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: llvm-local
+          path: dist/llvm-local.deb
+          if-no-files-found: error
