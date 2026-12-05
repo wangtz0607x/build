@@ -60,6 +60,7 @@ RUN mkdir binutils; \
     ); \
     make -C binutils/build -j"$(nproc)"; \
     make -C binutils/build install-strip; \
+    rm -rf binutils/build; \
     mkdir gcc; \
     mkdir gcc/src; \
     tar xJf gcc.tar.xz -C gcc/src --strip-components=1; \
@@ -77,6 +78,7 @@ RUN mkdir binutils; \
         --enable-languages=c,c++ \
         --enable-checking=release \
         --enable-default-pie \
+        --disable-bootstrap \
         --disable-multilib \
         --disable-nls \
         --with-as=/usr/local/bin/as \
@@ -84,7 +86,44 @@ RUN mkdir binutils; \
         --with-gcc-major-version-only \
         --with-linker-hash-style=gnu; \
     ); \
-    make -C gcc/build -j"$(nproc)" bootstrap2; \
+    make -C gcc/build -j"$(nproc)"; \
+    make -C gcc/build install-strip; \
+    rm -rf gcc/build; \
+    mkdir binutils/build; \
+    ( \
+      cd binutils/build; \
+      CC=/usr/local/bin/gcc CXX=/usr/local/bin/g++ \
+        ../src/configure \
+        --prefix=/usr/local \
+        --enable-default-hash-style=gnu \
+        --enable-deterministic-archives \
+        --enable-new-dtags \
+        --enable-plugins \
+        --enable-relro \
+        --disable-multilib \
+        --disable-nls \
+        --disable-werror; \
+    ); \
+    make -C binutils/build -j"$(nproc)"; \
+    make -C binutils/build install-strip; \
+    mkdir gcc/build; \
+    ( \
+      cd gcc/build; \
+      CC=/usr/local/bin/gcc CXX=/usr/local/bin/g++ \
+        ../src/configure \
+        --prefix=/usr/local \
+        --enable-languages=c,c++ \
+        --enable-checking=release \
+        --enable-default-pie \
+        --disable-bootstrap \
+        --disable-multilib \
+        --disable-nls \
+        --with-as=/usr/local/bin/as \
+        --with-ld=/usr/local/bin/ld \
+        --with-gcc-major-version-only \
+        --with-linker-hash-style=gnu; \
+    ); \
+    make -C gcc/build -j"$(nproc)"; \
     mkdir pkg; \
     DESTDIR="$PWD/pkg" make -C gcc/build install-strip; \
     DESTDIR="$PWD/pkg" make -C binutils/build install-strip; \
