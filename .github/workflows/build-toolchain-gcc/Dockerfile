@@ -2,8 +2,6 @@
 
 FROM ubuntu:26.04 AS builder
 
-SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
-
 ARG BINUTILS_VERSION=2.47
 ARG BINUTILS_SHA256=154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff
 ARG GCC_VERSION=16.2.0
@@ -20,7 +18,10 @@ ARG CMAKE_SHA256=a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69
 ARG NINJA_VERSION=1.13.2
 ARG NINJA_SHA256=974d6b2f4eeefa25625d34da3cb36bdcebe7fbce40f4c16ac0835fd1c0cbae17
 
-RUN apt-get update; \
+ENV SOURCE_DATE_EPOCH=0
+
+RUN set -eux; \
+    apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       build-essential \
       ca-certificates \
@@ -32,7 +33,8 @@ RUN apt-get update; \
 
 WORKDIR /build
 
-RUN curl -fsSL --retry 3 -o binutils.tar.xz \
+RUN set -eux; \
+    curl -fsSL --retry 3 -o binutils.tar.xz \
       "https://ftp.gnu.org/gnu/binutils/binutils-${BINUTILS_VERSION}.tar.xz"; \
     printf '%s  %s\n' "${BINUTILS_SHA256}" binutils.tar.xz | sha256sum -c; \
     curl -fsSL --retry 3 -o gcc.tar.xz \
@@ -54,7 +56,8 @@ RUN curl -fsSL --retry 3 -o binutils.tar.xz \
       "https://github.com/ninja-build/ninja/archive/refs/tags/v${NINJA_VERSION}.tar.gz"; \
     printf '%s  %s\n' "${NINJA_SHA256}" ninja.tar.gz | sha256sum -c
 
-RUN mkdir binutils; \
+RUN set -eux; \
+    mkdir binutils; \
     mkdir binutils/src; \
     tar xJf binutils.tar.xz -C binutils/src --strip-components=1; \
     mkdir binutils/build; \
@@ -139,7 +142,7 @@ RUN mkdir binutils; \
     mkdir ninja/build; \
     ( \
       cd ninja/build; \
-      CXX=/usr/local/bin/g++ python3 ../src/configure.py --bootstrap; \
+      CXX=/usr/local/bin/g++ python3 ../src/configure.py --bootstrap --with-python=python3; \
     ); \
     mkdir pkg; \
     DESTDIR="$PWD/pkg" make -C binutils/build install-strip; \
