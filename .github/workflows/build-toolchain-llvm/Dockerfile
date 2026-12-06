@@ -2,8 +2,6 @@
 
 FROM ubuntu:26.04 AS builder
 
-SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
-
 ARG LLVM_VERSION=23.1.1
 ARG LLVM_SHA256=ebe9be46fe8756d58c5b198ffad0fa2a766257add81a4dc52179bfacc7888ee6
 ARG CMAKE_VERSION=4.5.1
@@ -12,7 +10,10 @@ ARG CMAKE_SHA256=a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69
 ARG NINJA_VERSION=1.13.2
 ARG NINJA_SHA256=974d6b2f4eeefa25625d34da3cb36bdcebe7fbce40f4c16ac0835fd1c0cbae17
 
-RUN apt-get update; \
+ENV SOURCE_DATE_EPOCH=0
+
+RUN set -eux; \
+    apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       build-essential \
       ca-certificates \
@@ -24,7 +25,8 @@ RUN apt-get update; \
 
 WORKDIR /build
 
-RUN curl -fsSL --retry 3 -o llvm.tar.xz \
+RUN set -eux; \
+    curl -fsSL --retry 3 -o llvm.tar.xz \
       "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/llvm-project-${LLVM_VERSION}.src.tar.xz"; \
     printf '%s  %s\n' "${LLVM_SHA256}" llvm.tar.xz | sha256sum -c; \
     curl -fsSL --retry 3 -o cmake.tar.gz \
@@ -34,7 +36,8 @@ RUN curl -fsSL --retry 3 -o llvm.tar.xz \
       "https://github.com/ninja-build/ninja/archive/refs/tags/v${NINJA_VERSION}.tar.gz"; \
     printf '%s  %s\n' "${NINJA_SHA256}" ninja.tar.gz | sha256sum -c
 
-RUN mkdir cmake; \
+RUN set -eux; \
+    mkdir cmake; \
     mkdir cmake/src; \
     tar xzf cmake.tar.gz -C cmake/src --strip-components=1; \
     mkdir cmake/build; \
@@ -54,7 +57,7 @@ RUN mkdir cmake; \
     mkdir ninja/build; \
     ( \
       cd ninja/build; \
-      python3 ../src/configure.py --bootstrap; \
+      python3 ../src/configure.py --bootstrap --with-python=python3; \
     ); \
     install -Dm755 ninja/build/ninja /usr/local/bin/ninja; \
     strip /usr/local/bin/ninja; \
@@ -183,7 +186,7 @@ RUN mkdir cmake; \
       CXX=/usr/local/bin/clang++ \
       CXXFLAGS="-stdlib=libc++" \
       LDFLAGS="-L/usr/local/lib -rtlib=compiler-rt -unwindlib=libunwind -fuse-ld=lld --ld-path=/usr/local/bin/ld.lld" \
-        python3 ../src/configure.py --bootstrap; \
+        python3 ../src/configure.py --bootstrap --with-python=python3; \
     ); \
     mkdir pkg; \
     DESTDIR="$PWD/pkg" /usr/local/bin/cmake --install llvm/build --strip; \
