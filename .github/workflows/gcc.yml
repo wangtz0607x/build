@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gcc:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: 'false'
+        with:
+          context: .github/workflows/gcc
+          outputs: type=local,dest=${{ runner.temp }}/dist
+          cache-from: type=gha,scope=gcc
+          cache-to: type=gha,scope=gcc,mode=max,ignore-error=true
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-deps-gcc
+          path: ${{ runner.temp }}/dist/build-deps-gcc.deb
+          if-no-files-found: error
